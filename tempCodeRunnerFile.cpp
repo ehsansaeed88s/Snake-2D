@@ -29,6 +29,8 @@ int main()
 
     // Game Movement
     int frames = 0; // more is slower, less is faster.
+    int fSpeed = 10;
+    
     int dirX = 1; // +1 R, 0 no h dir, -1 L.
     int dirY = 0; // +1 D, 0 no v dir, -1 U.
 
@@ -59,7 +61,7 @@ int main()
         ClearBackground(bgC);
 
         frames++;
-        if (frames >= 10){
+        if (frames >= fSpeed){
             Vector2 newHead = { snake[0].x + dirX, snake[0].y + dirY };
             snake.insert(snake.begin(), newHead);
             frames = 0;
@@ -68,6 +70,11 @@ int main()
             if (snake[0].x == foodX && snake[0].y == foodY){
                 foodX = GetRandomValue(0, 31);
                 foodY = GetRandomValue(0, 17);
+
+
+                if ( snake.size() % 10 == 0 && fSpeed > 3){
+                    fSpeed--;
+                }
             }
             else{
                 snake.pop_back();
@@ -96,19 +103,22 @@ int main()
             DrawRectangle(snake[i].x * cell, snake[i].y * cell, cell, cell, snakeC);
         }
 
+        DrawText(TextFormat("%d", snake.size()), snake[0].x * cell, snake[0].y * cell, 15, WHITE);
+
         if (dead) {
             DrawText("U DIED", 300, 190, 60, WHITE);
             frames = 0;
         }
 
         if (dead && IsKeyPressed(KEY_R)) {
-            frames = 10;
+            frames = 0;
             dead = false;
             snake = { {10, 8}, {9, 8}, {8, 8} };
             dirX = 1;
             dirY = 0;
             foodX = 15;
             foodY = 12;
+            fSpeed = 10;
         }
 
         EndDrawing();
